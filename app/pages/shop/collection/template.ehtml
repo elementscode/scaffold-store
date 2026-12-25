@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { CollectionData } from "@elements/store-catalog/pages/collection";
+import { Collection } from "@elements/store-catalog/pages/collection/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { photo, product } from "#app/shared/links";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-shop-collection" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: CollectionData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame}>
+      <div class="page-shell shop-page">
+        <Collection
+          {data}
+          links={{
+            product,
+            photo,
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

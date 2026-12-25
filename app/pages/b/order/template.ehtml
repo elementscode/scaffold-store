@@ -1,0 +1,39 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TransactionEffect } from "@elements/accounting-ledger";
+import type { OrderData } from "@elements/store-orders/pages/order";
+import { Order } from "@elements/store-orders/pages/order/template";
+import { Shell } from "#app/shared/site";
+import { BooksPanel } from "#app/shared/templates/books-panel";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-b-order" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: OrderData,
+  books: TransactionEffect[] | null = null,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="orders">
+      <div class="stack is-xl">
+        <Order
+          {data}
+          links={{
+            orders: "/b/orders",
+            ordersOf: (email: string) => `/b/orders?q=${encodeURIComponent(email)}`,
+          }}
+        />
+        <BooksPanel
+          effects={books}
+          back={{
+            href: `/b/orders/${data.order.number}`,
+            text: `Order #${data.order.number}`,
+          }}
+        />
+      </div>
+    </SiteLayout>
+  </body>
+</html>

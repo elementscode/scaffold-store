@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { AccountOrderData } from "@elements/store-orders/pages/account-order";
+import { AccountOrder } from "@elements/store-orders/pages/account-order/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-account-order" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: AccountOrderData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame} active="account">
+      <div class="page-shell shop-page">
+        <AccountOrder
+          {data}
+          links={{
+            orders: "/account/orders",
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

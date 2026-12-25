@@ -1,0 +1,25 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { ButtonLink } from "@elements/ui/button";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+/* The page for an address no route matches. */
+<html lang="en" class="page-errors-not-found">
+  <head>
+    <title>Page Not Found | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <div class="error-panel">
+        <h1>Page Not Found</h1>
+        <p>No page of the store has this address. The page may have moved, or the address may be mistyped.</p>
+        <nav class="error-actions" aria-label="Where to go">
+          <ButtonLink variant="primary" block href="/">Open the home page</ButtonLink>
+          <ButtonLink variant="outline" block href="/help">Open help</ButtonLink>
+        </nav>
+        <p class="error-code">Error 404</p>
+      </div>
+    </AuthLayout>
+  </body>
+</html>

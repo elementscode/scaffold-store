@@ -1,0 +1,26 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { CustomersData } from "@elements/store-orders/pages/customers";
+import { Customers } from "@elements/store-orders/pages/customers/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-b-customers" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: CustomersData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="customers">
+      <Customers
+        {data}
+        links={{
+          ordersOf: (email: string) => `/b/orders?q=${encodeURIComponent(email)}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

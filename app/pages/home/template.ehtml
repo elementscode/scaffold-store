@@ -1,0 +1,144 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { ProductGrid } from "@elements/store-catalog/templates/product-grid";
+import { ButtonLink } from "@elements/ui/button";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { photo, product } from "#app/shared/links";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import type { HomeData, HomeShelf } from "./home";
+
+/* "See all 12" for a shelf that shows four of twelve. */
+function seeAll(shelf: HomeShelf): string {
+  return `See all ${shelf.total}`;
+}
+
+<html lang="en" class="page-home" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: HomeData,
+)>
+  <head>
+    <title>Store: enamelled cast iron and stoneware</title>
+    <meta name="description" content="Enamelled cast iron, stoneware, wooden tools and linens for the food you cook every week.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame} active="home">
+      <section class="home-hero">
+        <div class="home-hero-words">
+          <p class="home-eyebrow">Enamelled cast iron</p>
+          <h1>Cook in it tonight. Hand it down in forty years.</h1>
+          <p class="home-hero-lede">
+            Heavy pots that hold a slow simmer, plates that take a knife, and the
+            tools that look after them. A short line, made in small batches.
+          </p>
+          <div class="home-hero-actions">
+            <ButtonLink variant="primary" size="lg" href="/collections/cast-iron">Shop cast iron</ButtonLink>
+            <a class="home-text-link" href="/collections/all">See everything</a>
+          </div>
+        </div>
+
+        <div class="home-hero-photo">
+          <img
+            e:if={data.hero}
+            src={data.hero?.url}
+            alt={data.hero?.alt}
+            width={data.hero?.width}
+            height={data.hero?.height}
+            fetchpriority="high"
+          >
+        </div>
+      </section>
+
+      <section class="page-shell home-section" aria-labelledby="home-shop">
+        <div class="home-head">
+          <h2 id="home-shop">Four Things We Make</h2>
+        </div>
+
+        <ul class="home-tiles">
+          <li e:for={tile of data.tiles}>
+            <a class="home-tile" href={`/collections/${tile.handle}`}>
+              <div class="home-tile-photo">
+                <img
+                  e:if={tile.photo}
+                  src={tile.photo?.url}
+                  alt={tile.photo?.alt}
+                  width={tile.photo?.width}
+                  height={tile.photo?.height}
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <span class="home-tile-name">
+                <span>{tile.title}</span>
+                <span class="home-tile-go" aria-hidden="true">Shop →</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="page-shell home-section" aria-labelledby="home-featured" e:if={data.featured}>
+        <div class="home-head">
+          <div>
+            <p class="home-eyebrow">This season</p>
+            <h2 id="home-featured">{data.featured?.title}</h2>
+            <p>{data.featured?.description}</p>
+          </div>
+          <a class="home-text-link" href={`/collections/${data.featured?.handle}`}>{seeAll(data.featured as HomeShelf)}</a>
+        </div>
+
+        <ProductGrid cards={data.featured?.cards ?? []} links={{ product, photo }} />
+      </section>
+
+      <section class="home-story" aria-labelledby="home-story">
+        <div class="page-shell">
+          <div class="home-story-grid">
+            <div>
+              <p class="home-eyebrow">Why we make so little</p>
+              <h2 id="home-story">Thirty-four things, each one made to be the last one you buy.</h2>
+            </div>
+
+            <div class="home-story-text">
+              <p>
+                We started with one Dutch oven and a rule: nothing joins the line until we have
+                cooked in it for a year. A pot that chips, a glaze that crazes or a spoon that splits
+                does not ship.
+              </p>
+              <p>
+                The cast iron is poured in small runs and enamelled twice. The stoneware is thrown in
+                batches of two hundred. If a piece fails in your kitchen, we replace it.
+              </p>
+            </div>
+          </div>
+
+          <dl class="home-facts">
+            <div>
+              <dt>3.8 mm</dt>
+              <dd>Cast iron walls, for a simmer that holds for hours</dd>
+            </div>
+            <div>
+              <dt>2,200°F</dt>
+              <dd>The kiln our stoneware is fired in</dd>
+            </div>
+            <div>
+              <dt>For life</dt>
+              <dd>The warranty on every piece of cast iron</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="page-shell home-section" aria-labelledby="home-arrivals" e:if={data.arrivals}>
+        <div class="home-head">
+          <div>
+            <p class="home-eyebrow">New this year</p>
+            <h2 id="home-arrivals">{data.arrivals?.title}</h2>
+          </div>
+          <a class="home-text-link" href={`/collections/${data.arrivals?.handle}`}>{seeAll(data.arrivals as HomeShelf)}</a>
+        </div>
+
+        <ProductGrid cards={data.arrivals?.cards ?? []} links={{ product, photo }} />
+      </section>
+    </PublicLayout>
+  </body>
+</html>

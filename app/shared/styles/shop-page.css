@@ -1,0 +1,7 @@
+/* A storefront page that shows one package page: room above it under the
+   header, and the footer's own margin below. */
+@layer templates {
+  .shop-page {
+    padding-block: clamp(var(--space-8), 5vw, var(--space-16)) 0;
+  }
+}

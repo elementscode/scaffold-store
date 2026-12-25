@@ -1,0 +1,160 @@
+// Config for the build and the app.
+//
+// Import it anywhere. Values are constant folded at build time, so changing
+// one rebuilds the files that read it.
+//
+//   import config from "#config";
+//   let name = config.database.name;
+//
+// env("NAME", fallback) reads a variable from the active environment's file:
+// config/env/development.env, config/env/production.env, and so on.
+//
+// Keys are server only. A /** @browser */ tag on a property puts that
+// property, and everything under it, in the browser bundle.
+//
+//   /** @browser */
+//   public: { appName: "Acme" },
+{
+  // What this scaffold is, in the words a person would search for. The
+  // scaffold list on the site and `elements scaffold` read these two.
+  description: "An online store: a storefront with a product catalog, cart and checkout, and a merchant side with orders, shipping, refunds, inventory, sales metrics and the books.",
+  keywords: ["shop", "ecommerce", "e-commerce", "products", "fulfillment", "stock", "sell online"],
+
+  package: {
+    dependencies: {
+      "@elements/accounting-ledger": "^0.1.0",
+      "@elements/app": "^0.35.0",
+      "@elements/auth": "^0.1.0",
+      "@elements/auth-password": "^0.1.0",
+      "@elements/community-issues": "^0.1.0",
+      "@elements/email": "^0.1.0",
+      "@elements/metrics-store": "^0.1.0",
+      "@elements/store-cart": "^0.1.0",
+      "@elements/store-catalog": "^0.1.0",
+      "@elements/store-inventory": "^0.1.0",
+      "@elements/store-orders": "^0.1.0",
+      "@elements/ui": "^0.30.0",
+      "@types/node": "latest",
+    },
+  },
+
+  // The store itself: its name and its currency.
+  store: {
+    name: "Store",
+    currency: "USD",
+    supportEmail: "hello@store.test",
+  },
+
+  // Each package's settings. No section says where a page is mounted:
+  // index.ts routes every page, and each wrapper template under app/pages
+  // passes the package's page its links.
+  //
+  // Anyone signs up, and a new account is a shopper with no role. The
+  // owner's account is the one created at /signup#setup=<OWNER_SETUP_SECRET>,
+  // which gets firstUserRoles.
+  authPassword: {
+    signUp: "open",
+    firstUserRoles: ["staff", "owner"],
+    ownerSetupSecret: env!("OWNER_SETUP_SECRET"),
+  },
+
+  // Customer support. A shopper files a request, signed in or not, and the
+  // store's people answer it. A request is private: its submitter and staff
+  // read it. A guest's tracking link carries a key signed with the secret.
+  //
+  // The four secrets of this file (OWNER_SETUP_SECRET, SUPPORT_SECRET,
+  // CART_SECRET and EMAIL_SIGNING_SECRET) have no default:
+  // config/env/development.env holds their development values, and a deploy
+  // sets each to a long random value or the build stops and names the
+  // variable.
+  communityIssues: {
+    defaultVisibility: "private",
+    trackingSecret: env!("SUPPORT_SECRET"),
+  },
+  storeCatalog: {
+    currency: "USD",
+  },
+  storeInventory: {
+    lowStockAt: 5,
+    reservationMinutes: 30,
+  },
+  // The cart's id is kept in a cookie, signed with the secret so a shopper
+  // cannot name another shopper's cart.
+  storeCart: {
+    cookie: "cart",
+    secret: env!("CART_SECRET"),
+    currency: "USD",
+  },
+  storeOrders: {
+    currency: "USD",
+    storeName: "Store",
+    supportEmail: "hello@store.test",
+  },
+  metricsStore: {
+    currency: "USD",
+  },
+
+  // Every email the store sends is recorded and laid out by @elements/email.
+  // The section is not named email, because Elements reads its SMTP
+  // settings from the email block below.
+  mail: {
+    signingSecret: env!("EMAIL_SIGNING_SECRET"),
+    configurationSet: env("SES_CONFIGURATION_SET", ""),
+    snsTopicArn: env("SES_SNS_TOPIC_ARN", ""),
+    brandName: "Store",
+    accentColor: "#27323f",
+  },
+
+  // Payment. With a Stripe secret key the store pays through Stripe
+  // Checkout. With none, or with PAYMENT=test, the orders package's test
+  // payment page takes the payment on a development machine, so a fresh
+  // clone places an order end to end.
+  payment: {
+    mode: env("PAYMENT", ""),
+    stripeSecretKey: env("STRIPE_SECRET_KEY", ""),
+    stripeWebhookSecret: env("STRIPE_WEBHOOK_SECRET", ""),
+  },
+
+  // The app runs as a demo: the sign-in page lists the demo users in
+  // app/demo/users.ts on a card. Set DEMO=false where real people sign in.
+  demo: {
+    enabled: env<boolean>("DEMO", true),
+  },
+
+  resolve: {
+    imports: {
+      "#config": "./config.jsoc",
+      "#app/*": "./app/*",
+    },
+  },
+
+  server: {
+    port: env<number>("PORT", 4200),
+    address: env("ADDRESS", "127.0.0.1"),
+  },
+
+  database: {
+    name: "store",
+    host: env("DB_HOST", "127.0.0.1"),
+    port: env("DB_PORT", 5433),
+    user: env("DB_USER", "postgres"),
+    password: env("DB_PASSWORD", ""),
+    default: env("DB_DEFAULT", ""),
+    ssl: env("DB_SSL", ""),
+    sslRootCert: env("DB_SSL_ROOT_CERT", ""),
+  },
+
+  email: {
+    live: env<boolean>("EMAIL_LIVE", false),
+    from: "dev@example.com",
+    host: env("SMTP_HOST"),
+    port: env<number>("SMTP_PORT", 587),
+    user: env("SMTP_USER"),
+    password: env("SMTP_PASSWORD"),
+    startTls: true,
+  },
+
+  session: {
+    expires: "30d",
+  },
+}

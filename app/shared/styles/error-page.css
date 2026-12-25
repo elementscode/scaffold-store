@@ -1,0 +1,30 @@
+/* An error page is drawn in the frame of the sign-in pages: the brand over
+   one panel. The panel holds what happened, where to go, and the HTTP
+   status in small text for a person who reports the error. */
+@layer templates {
+  .error-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .error-panel h1,
+  .error-panel p {
+    margin: 0;
+  }
+
+  .error-panel p {
+    color: var(--ink-soft);
+  }
+
+  .error-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .error-panel .error-code {
+    font-size: var(--text-sm);
+  }
+}

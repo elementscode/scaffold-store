@@ -1,0 +1,21 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { UnsubscribeData } from "@elements/email/pages/unsubscribe";
+import { Unsubscribe } from "@elements/email/pages/unsubscribe/template";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-email-unsubscribe" (
+  data: UnsubscribeData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout>
+      <div class="page-shell">
+        <Unsubscribe {data} />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+import "./style.css";
+import { CartDrawer } from "@elements/store-cart/templates/cart-drawer";
+import { Icon } from "@elements/ui/icon";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+
+/** The pages of the header. A page names itself so its link is marked. */
+export type PublicPage = "home" | "cast-iron" | "stoneware" | "kitchen-tools" | "linens" | "search" | "account" | "help" | "";
+
+interface ShopLink {
+  page: PublicPage;
+  label: string;
+  href: string;
+}
+
+const SHOP: ShopLink[] = [
+  { page: "cast-iron", label: "Cast Iron", href: "/collections/cast-iron" },
+  { page: "stoneware", label: "Stoneware", href: "/collections/stoneware" },
+  { page: "kitchen-tools", label: "Tools", href: "/collections/kitchen-tools" },
+  { page: "linens", label: "Linens", href: "/collections/linens" },
+];
+
+function current(active: PublicPage, page: PublicPage): "page" | undefined {
+  return active === page ? "page" : undefined;
+}
+
+/**
+ * The frame of every page of the storefront: the shipping note, the header
+ * with the brand, the collections, search, the account and the cart, the
+ * page in the slot, and the footer. `frame` is who is looking and their
+ * cart, which the cart drawer in the header shows.
+ */
+<PublicLayout (
+  active: PublicPage = "",
+  frame: StoreFrame = EMPTY_FRAME,
+)>
+  <div class="pub">
+    <p class="pub-note">Flat $9 shipping in the US. No charge for shipping on orders over $150.</p>
+
+    <header class="pub-header">
+      <div class="page-shell pub-bar">
+        <nav class="pub-nav" aria-label="Shop">
+          <a
+            e:for={link of SHOP}
+            class="pub-link"
+            href={link.href}
+            aria-current={current(active, link.page)}
+          >{link.label}</a>
+        </nav>
+
+        <a class="pub-brand" href="/" aria-label="Store, home">Store</a>
+
+        <div class="pub-actions">
+          <a class="pub-icon" href="/search" aria-label="Search" aria-current={current(active, "search")}>
+            <Icon name="search" />
+          </a>
+          <a class="pub-link pub-wide" href="/b" e:if={frame.viewer.staff}>Business</a>
+          <a class="pub-icon" href="/account" aria-label="Your account" e:if={frame.viewer.signedIn}>
+            <Icon name="user" />
+          </a>
+          <a class="pub-icon" href="/signin" aria-label="Sign in" e:else>
+            <Icon name="user" />
+          </a>
+          <CartDrawer
+            cart={frame.cart}
+            links={{
+              cart: "/cart",
+              checkout: "/checkout",
+              shop: "/collections/all",
+            }}
+          />
+        </div>
+      </div>
+    </header>
+
+    <main class="pub-main">
+      <slot/>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="page-shell pub-footer-grid">
+        <div class="pub-footer-brand">
+          <p class="pub-footer-name">Store</p>
+          <p>Enamelled cast iron and stoneware for the food you cook every week. Made in small batches and guaranteed for life.</p>
+        </div>
+
+        <nav class="pub-footer-links" aria-label="Shop">
+          <p class="pub-footer-title">Shop</p>
+          <a e:for={link of SHOP} href={link.href}>{link.label}</a>
+          <a href="/collections/new-arrivals">New Arrivals</a>
+        </nav>
+
+        <nav class="pub-footer-links" aria-label="Help">
+          <p class="pub-footer-title">Orders</p>
+          <a href="/account">Your Account</a>
+          <a href="/account/orders">Order History</a>
+          <a href="/cart">Your Cart</a>
+          <a href="/help" aria-current={current(active, "help")}>Help</a>
+        </nav>
+
+        <div class="pub-footer-links">
+          <p class="pub-footer-title">The demo</p>
+          <p>This is an invented store. Nothing ships and no card is charged.</p>
+          <a href="/signin">Sign in as the owner</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</PublicLayout>

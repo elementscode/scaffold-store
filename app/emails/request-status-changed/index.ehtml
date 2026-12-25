@@ -1,0 +1,25 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { IssueStatusChangedData } from "@elements/community-issues/models";
+import { IssueStatusChangedBody } from "@elements/community-issues/emails/issue-status-changed/template";
+
+/**
+ * The email a person gets when the status of their support request
+ * changes: what it was, what it is now, and the link to its page.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: IssueStatusChangedData,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email request-status-changed">
+    <Layout data={layout}>
+      <IssueStatusChangedBody {data} />
+    </Layout>
+  </body>
+</html>

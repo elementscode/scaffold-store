@@ -1,0 +1,27 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { ResetEmailData } from "@elements/auth-password/models";
+import { ResetBody } from "@elements/auth-password/emails/reset/template";
+
+/**
+ * The email with the link that sets a new password. The words are the
+ * password package's and the frame around them is the email package's.
+ * `url` is the full address of the reset page, which the sender builds.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: ResetEmailData,
+  url: string,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email reset">
+    <Layout data={layout}>
+      <ResetBody {data} {url} />
+    </Layout>
+  </body>
+</html>

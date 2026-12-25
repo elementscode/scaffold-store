@@ -1,0 +1,27 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { OrderShippedData } from "@elements/store-orders/models";
+import { OrderShippedBody } from "@elements/store-orders/emails/order-shipped/template";
+
+/**
+ * The email a customer gets when a shipment of their order leaves: what is
+ * in it, the carrier and the tracking number. `orderUrl` is the full
+ * address of the order's confirmation page, which the sender builds.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: OrderShippedData,
+  orderUrl: string,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email order-shipped">
+    <Layout data={layout}>
+      <OrderShippedBody {data} {orderUrl} />
+    </Layout>
+  </body>
+</html>

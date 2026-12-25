@@ -1,0 +1,111 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { redirect } from "@elements/app";
+import { signInWithPassword } from "@elements/auth-password";
+import type { SignInData } from "@elements/auth-password/pages/sign-in";
+import { SignIn } from "@elements/auth-password/pages/sign-in/template";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Icon } from "@elements/ui/icon";
+import { DEMO_PASSWORD, DemoUser } from "#app/demo/users";
+import { Shell } from "#app/shared/site";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+interface DemoState {
+  /** The email of the demo user being signed in, or "". */
+  busy: string;
+  error: string;
+}
+
+/* One click signs in as the demo user. It calls the password package's own
+   sign-in rpc with the demo email and password, so every step of a sign in
+   still runs. The rpc answers whether the person is signed in, and this
+   page opens the route that sends each person on. */
+/* "MC" for "Maren Calloway". */
+function initials(name: string): string {
+  return name.split(" ").map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
+}
+
+/* The button shows that it is working only while the call is out. The
+   state is put back when the call answers, before the browser follows the
+   redirect, so a person who comes back to this page with the Back button
+   finds every button ready. A second press while the first is out does
+   nothing. */
+function useDemo(demo: DemoUser, state: DemoState): void {
+  if (state.busy !== "") {
+    return;
+  }
+
+  state.busy = demo.email;
+  state.error = "";
+
+  try {
+    const result = signInWithPassword({ email: demo.email, password: DEMO_PASSWORD });
+
+    if (result.signedIn) {
+      redirect("/signin/continue");
+    }
+  } catch (error) {
+    state.error = (error as Error).message;
+  } finally {
+    state.busy = "";
+  }
+}
+
+<html lang="en" class="page-sign-in" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: SignInData,
+  demoUsers: DemoUser[] = [],
+  private state: DemoState = { busy: "", error: "" },
+)>
+  <head>
+    <title>Sign In</title>
+    <meta name="description" content="Sign in to the store.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <SignIn
+        {data}
+        links={{
+          forgot: "/password/forgot",
+          signUp: `/signup${data.query}`,
+          afterSignIn: "/signin/continue",
+          nextStep: () => "/",
+        }}
+      />
+
+      <section e:if={demoUsers.length > 0} slot="below" class="demo" aria-labelledby="demo-title">
+        <p class="demo-title" id="demo-title">
+          <span class="demo-rule" aria-hidden="true"></span>
+          <span>Or try the demo</span>
+          <span class="demo-rule" aria-hidden="true"></span>
+        </p>
+
+        <Alert e:if={state.error !== ""} variant="danger" description={state.error} />
+
+        <ul class="demo-list">
+          <li e:for={demo of demoUsers}>
+            <Button
+              block
+              variant="outline"
+              class="demo-login"
+              loading={state.busy === demo.email}
+              disabled={state.busy !== "" && state.busy !== demo.email}
+              onclick={() => useDemo(demo, state)}
+            >
+              <span class="demo-initials" aria-hidden="true">{initials(demo.name)}</span>
+              <span class="demo-who">
+                <span class="demo-name">{demo.name}</span>
+                <span class="demo-email">{demo.label} · {demo.email}</span>
+              </span>
+              <Icon name="arrow-right" />
+            </Button>
+          </li>
+        </ul>
+
+        <p class="demo-note">One tap signs you in. Every demo user's password is <code>{DEMO_PASSWORD}</code>.</p>
+      </section>
+    </AuthLayout>
+  </body>
+</html>

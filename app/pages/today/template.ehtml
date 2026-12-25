@@ -1,0 +1,172 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { EquationAmounts } from "@elements/accounting-ledger";
+import { EquationBand } from "@elements/accounting-ledger/templates/equation-band";
+import { OrdersChart } from "@elements/metrics-store/templates/orders-chart";
+import { RevenueChart } from "@elements/metrics-store/templates/revenue-chart";
+import { TopProducts } from "@elements/metrics-store/templates/top-products";
+import { Card, CardContent } from "@elements/ui/card";
+import { ButtonLink } from "@elements/ui/button";
+import { Icon } from "@elements/ui/icon";
+import { PageHeader } from "@elements/ui/page-header";
+import { StatCard } from "@elements/ui/stat-card";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import type { TodayData } from "./today";
+
+/* The band is drawn only with amounts. This stands in where the type needs a value. */
+const NO_AMOUNTS: EquationAmounts = {
+  assetsCents: 0,
+  liabilitiesCents: 0,
+  capitalCents: 0,
+  revenueCents: 0,
+  expensesCents: 0,
+};
+
+const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+function money(cents: number): string {
+  return whole.format(cents / 100);
+}
+
+/* "Wednesday, December 23" for "2026-12-23". */
+function longDay(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function todayNote(data: TodayData): string {
+  if (data.ordersToday === 0) {
+    return "No orders yet today";
+  }
+
+  return data.ordersToday === 1 ? "From 1 order" : `From ${data.ordersToday} orders`;
+}
+
+/* How the month compares with the month before, through the same day of the month. */
+function monthNote(data: TodayData): string {
+  const change = data.revenueMonthCents - data.revenueLastMonthCents;
+
+  if (change === 0) {
+    return "The same as last month to this day";
+  }
+
+  return `${change > 0 ? "Up" : "Down"} ${money(Math.abs(change))} on last month to this day`;
+}
+
+function monthTone(data: TodayData): "good" | "bad" | "neutral" {
+  if (data.revenueMonthCents === data.revenueLastMonthCents) {
+    return "neutral";
+  }
+
+  return data.revenueMonthCents > data.revenueLastMonthCents ? "good" : "bad";
+}
+
+<html lang="en" class="page-today" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: TodayData,
+)>
+  <head>
+    <title>Today | Store</title>
+    <meta name="description" content="What the store took today and this month, and what is waiting on a person.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="overview">
+      <div class="stack is-xl">
+        <PageHeader
+          label={longDay(data.day)}
+          title="Today"
+          description="What the store took, and what is waiting on a person."
+        >
+          <ButtonLink slot="actions" href="/" variant="outline">View the storefront</ButtonLink>
+          <ButtonLink slot="actions" href="/b/orders?payment=paid&fulfillment=unfulfilled" variant="primary">
+            Ship orders
+          </ButtonLink>
+        </PageHeader>
+
+        <div class="today-stats">
+          <a class="today-stat" href={`/b/orders?day=${data.day}`}>
+            <StatCard label="Revenue today" value={money(data.revenueTodayCents)} note={todayNote(data)} />
+          </a>
+          <a class="today-stat" href="/b/metrics">
+            <StatCard
+              label="Revenue this month"
+              value={money(data.revenueMonthCents)}
+              note={monthNote(data)}
+              tone={monthTone(data)}
+            />
+          </a>
+          <a class="today-stat" href="/b/orders?payment=paid&fulfillment=unfulfilled">
+            <StatCard
+              label="Orders to fulfill"
+              value={String(data.toFulfill)}
+              note="Paid, with units still to ship"
+            />
+          </a>
+          <a class="today-stat" href="/b/inventory?low=1">
+            <StatCard
+              label="Low stock"
+              value={String(data.lowStock)}
+              note="Variants at or under the low level"
+            />
+          </a>
+        </div>
+
+        <EquationBand
+          e:if={data.equation !== null}
+          class="card"
+          amounts={data.equation ?? NO_AMOUNTS}
+          day={data.day}
+          journal="/b/books/journal"
+          back={{ href: "/b", text: "Today" }}
+          equation="/b/books/equation"
+        />
+
+        <div class="today-charts">
+          <Card title="Revenue by day" description="The last 30 days. Click a day to see its orders.">
+            <CardContent>
+              <RevenueChart points={data.revenue} dayLink={(day: string) => `/b/orders?day=${day}`} />
+            </CardContent>
+          </Card>
+
+          <Card title="Orders by day" description="Paid orders, by the day they were paid.">
+            <CardContent>
+              <OrdersChart points={data.orders} dayLink={(day: string) => `/b/orders?day=${day}`} />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div class="today-lower">
+          <Card title="Needs you" description="Orders to ship and shelves to fill.">
+            <CardContent>
+              <p class="today-clear" e:if={data.needs.length === 0}>Nothing is waiting on you.</p>
+
+              <ul class="today-needs" e:else>
+                <li e:for={need of data.needs}>
+                  <a href={need.href}>
+                    <span>
+                      <span class="today-need-label">{need.label}</span>
+                      <span class="today-need-detail">{need.detail}</span>
+                    </span>
+                    <Icon name="chevron-right" />
+                  </a>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card title="Top products" description="By revenue, the last 30 days.">
+            <CardContent>
+              <TopProducts products={data.topProducts} productLink={(id: string) => `/b/products/${id}`} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </SiteLayout>
+  </body>
+</html>

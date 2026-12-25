@@ -1,0 +1,40 @@
+/* The storefront: the commerce theme on warm paper, with a serif for
+   headings and the store's clay red kept for the few things that should
+   catch the eye: a sale price, a low-stock note, a link under the pointer. */
+@layer tokens {
+  :root {
+    --font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --weight-heading: 400;
+    --tracking-heading: -0.015em;
+    --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+    --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+    --text-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    --text-h3: 1.5rem;
+    --clay: #b4583c;
+    --clay-deep: #96452c;
+    --paper: #faf8f4;
+    --paper-deep: #f1ede5;
+    --photo-bg: #ebe5db;
+    --bg: var(--paper);
+    --bg-soft: var(--paper-deep);
+    --shell: 84rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --clay: #dd8463;
+      --clay-deep: #e79b7e;
+      --paper: #151412;
+      --paper-deep: #1d1b18;
+      --photo-bg: #26231f;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --clay: #dd8463;
+    --clay-deep: #e79b7e;
+    --paper: #151412;
+    --paper-deep: #1d1b18;
+    --photo-bg: #26231f;
+  }
+}

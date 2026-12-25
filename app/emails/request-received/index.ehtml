@@ -1,0 +1,25 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { IssueReceivedData } from "@elements/community-issues/models";
+import { IssueReceivedBody } from "@elements/community-issues/emails/issue-received/template";
+
+/**
+ * The email a person gets when they file a support request: its number and
+ * the link to the page that shows where it stands.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: IssueReceivedData,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email request-received">
+    <Layout data={layout}>
+      <IssueReceivedBody {data} />
+    </Layout>
+  </body>
+</html>

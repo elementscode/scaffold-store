@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { Button, ButtonLink } from "@elements/ui/button";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+/* The page a signed-in person gets for an address their roles do not open. */
+<html lang="en" class="page-errors-forbidden">
+  <head>
+    <title>No Access | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <div class="error-panel">
+        <h1>No Access</h1>
+        <p>
+          Your account does not have the role this page needs. An owner can change your roles on the Users
+          page.
+        </p>
+        <nav class="error-actions" aria-label="Where to go">
+          <form class="sign-out" method="post" action="/signout">
+            <Button type="submit" variant="primary" block>Sign in as someone else</Button>
+          </form>
+          <ButtonLink variant="outline" block href="/account">Open your account</ButtonLink>
+        </nav>
+        <p class="error-code">Error 403</p>
+      </div>
+    </AuthLayout>
+  </body>
+</html>

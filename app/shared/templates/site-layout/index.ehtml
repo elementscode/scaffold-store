@@ -1,0 +1,205 @@
+import "./style.css";
+import { Icon, IconName } from "@elements/ui/icon";
+import { AppShell } from "@elements/ui/app-shell";
+import { CommandMenu, CommandMenuItem } from "@elements/ui/command-menu";
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButtonLink,
+  SidebarMenuItem,
+} from "@elements/ui/sidebar";
+import { Shell } from "#app/shared/site";
+
+/** The pages of the sidebar. A page names itself so its link is marked. */
+export type SitePage =
+  | "overview"
+  | "orders"
+  | "customers"
+  | "support"
+  | "support-labels"
+  | "products"
+  | "collections"
+  | "inventory"
+  | "metrics"
+  | "statements"
+  | "compare"
+  | "journal"
+  | "equation"
+  | "accounts"
+  | "books-check"
+  | "shipping"
+  | "tax"
+  | "users"
+  | "email-log"
+  | "suppressions"
+  | "";
+
+interface PageLink {
+  page: SitePage;
+  label: string;
+  href: string;
+  icon: IconName;
+}
+
+/** One area of the store, and the pages in it. */
+interface Area {
+  label: string;
+
+  /** True for an area only an owner opens: the books and the settings. */
+  owner: boolean;
+  pages: PageLink[];
+}
+
+/* The order is the order of the day: what needs doing today and how the
+   store is selling, then the orders and the people who placed them, then
+   what the store sells and how much of it is on the shelf, then the
+   requests of customers, the books, the email the store has sent, and the
+   settings. A group has at least two pages, and the settings are only
+   things a person sets. */
+const AREAS: Area[] = [
+  {
+    label: "Overview",
+    owner: false,
+    pages: [
+      { page: "overview", label: "Today", href: "/b", icon: "layout-dashboard" },
+      { page: "metrics", label: "Metrics", href: "/b/metrics", icon: "trending-up" },
+    ],
+  },
+  {
+    label: "Sales",
+    owner: false,
+    pages: [
+      { page: "orders", label: "Orders", href: "/b/orders", icon: "inbox" },
+      { page: "customers", label: "Customers", href: "/b/customers", icon: "user" },
+    ],
+  },
+  {
+    label: "Catalog",
+    owner: false,
+    pages: [
+      { page: "products", label: "Products", href: "/b/products", icon: "square" },
+      { page: "collections", label: "Collections", href: "/b/collections", icon: "folder" },
+      { page: "inventory", label: "Inventory", href: "/b/inventory", icon: "list-checks" },
+    ],
+  },
+  {
+    label: "Support",
+    owner: false,
+    pages: [
+      { page: "support", label: "Requests", href: "/b/support", icon: "inbox" },
+      { page: "support-labels", label: "Labels", href: "/b/support/labels", icon: "list" },
+    ],
+  },
+  {
+    label: "Books",
+    owner: true,
+    pages: [
+      { page: "statements", label: "Statements", href: "/b/books/statements", icon: "file-text" },
+      { page: "compare", label: "Compare", href: "/b/books/statements/compare", icon: "move-horizontal" },
+      { page: "journal", label: "Journal", href: "/b/books/journal", icon: "list-ordered" },
+      { page: "equation", label: "Equation", href: "/b/books/equation", icon: "variable" },
+      { page: "accounts", label: "Accounts", href: "/b/books/accounts", icon: "list" },
+      { page: "books-check", label: "Books Check", href: "/b/books/check", icon: "list-checks" },
+    ],
+  },
+  {
+    label: "Email",
+    owner: true,
+    pages: [
+      { page: "email-log", label: "Sent Email", href: "/b/email/messages", icon: "mail" },
+      { page: "suppressions", label: "Suppressed Addresses", href: "/b/email/suppressions", icon: "at-sign" },
+    ],
+  },
+  {
+    label: "Settings",
+    owner: true,
+    pages: [
+      { page: "shipping", label: "Shipping Rates", href: "/b/settings/shipping", icon: "globe" },
+      { page: "tax", label: "Tax Rates", href: "/b/settings/tax", icon: "hash" },
+      { page: "users", label: "Users", href: "/b/users", icon: "user-plus" },
+    ],
+  },
+];
+
+/* The areas a person may open: every area for an owner, and the areas that
+   are not the owner's for the rest of the staff. */
+function areasFor(owner: boolean): Area[] {
+  return AREAS.filter((area) => owner || !area.owner);
+}
+
+/* The area a page is in, for the bar over the page. */
+function areaOf(active: SitePage): string {
+  const found = AREAS.find((area) => area.pages.some((link) => link.page === active));
+
+  return found?.label ?? "Overview";
+}
+
+/* Every page a person may open, for the search menu in the bar over the
+   page: its name, its link, its icon, and its area as the heading. */
+function pagesFor(owner: boolean): CommandMenuItem[] {
+  return areasFor(owner).flatMap((area) => {
+    return area.pages.map((link) => {
+      return {
+        label: link.label,
+        href: link.href,
+        group: area.label,
+        icon: link.icon,
+      };
+    });
+  });
+}
+
+/**
+ * The frame every signed-in page shares: the sidebar with the areas of the
+ * business, the signed-in person, and the page in the slot.
+ */
+<SiteLayout (
+  active: SitePage = "",
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  fill: boolean = false,
+)>
+  <AppShell open={shell.sidebarOpen} label="Main" fill={fill}>
+    <a slot="brand" class="site-brand" href="/b" aria-label="Store, the business application">
+      <span class="site-brand-mark" aria-hidden="true">S</span>
+      <span class="site-brand-words app-shell-when-open">
+        <span class="site-brand-name">Store</span>
+        <span class="site-brand-kind">Business</span>
+      </span>
+    </a>
+
+    <SidebarGroup slot="nav" e:for={area of areasFor(shell.owner)}>
+      <SidebarGroupLabel>{area.label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem e:for={link of area.pages}>
+            <SidebarMenuButtonLink
+              href={link.href}
+              isActive={link.page === active}
+              tooltip={link.label}
+            >
+              <Icon name={link.icon} />
+              <span>{link.label}</span>
+            </SidebarMenuButtonLink>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+
+    <div slot="user" class="site-user app-shell-when-open" e:if={shell.userName !== ""}>
+      <span class="site-user-name">{shell.userName}</span>
+      <span class="site-user-links">
+        <a class="link-action" href="/">Storefront</a>
+        <form class="sign-out" method="post" action="/signout">
+          <button type="submit" class="is-bare link-action">Sign out</button>
+        </form>
+      </span>
+    </div>
+
+    <p slot="header" class="site-bar-area">{areaOf(active)}</p>
+    <CommandMenu slot="header" items={pagesFor(shell.owner)} />
+
+    <slot/>
+  </AppShell>
+</SiteLayout>

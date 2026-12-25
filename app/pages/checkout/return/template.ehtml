@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { CheckoutReturnData } from "@elements/store-orders/pages/checkout-return";
+import { CheckoutReturn } from "@elements/store-orders/pages/checkout-return/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-checkout-return" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: CheckoutReturnData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame}>
+      <div class="page-shell shop-page">
+        <CheckoutReturn
+          {data}
+          links={{
+            order: (token: string) => `/order/${token}`,
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

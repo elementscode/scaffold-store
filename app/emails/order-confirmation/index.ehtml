@@ -1,0 +1,27 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { OrderConfirmationData } from "@elements/store-orders/models";
+import { OrderConfirmationBody } from "@elements/store-orders/emails/order-confirmation/template";
+
+/**
+ * The email a customer gets when their order is paid: its lines, its
+ * totals and where it ships. `orderUrl` is the full address of the order's
+ * confirmation page, which the sender builds.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: OrderConfirmationData,
+  orderUrl: string,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email order-confirmation">
+    <Layout data={layout}>
+      <OrderConfirmationBody {data} {orderUrl} />
+    </Layout>
+  </body>
+</html>

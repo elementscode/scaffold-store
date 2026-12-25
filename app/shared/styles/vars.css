@@ -1,0 +1,37 @@
+/* The merchant application's color: the store's ink blue. --brand is the
+   one token the business theme reads: the accent, its hover, its tints,
+   links and focus follow it in light and in dark. The ramp is for the app's
+   own marks (the brand mark in the sidebar). */
+@layer tokens {
+  :root {
+    --brand-50: #eff3f7;
+    --brand-100: #dde5ee;
+    --brand-200: #c0cedd;
+    --brand-300: #96adc6;
+    --brand-400: #6a88a9;
+    --brand-500: #4a6a8d;
+    --brand-600: #385575;
+    --brand-700: #2d455f;
+    --brand-800: #27323f;
+    --brand-900: #1b2430;
+    --brand-950: #10161e;
+    --brand: var(--brand-600);
+  }
+}
+
+/* The sidebar is a dark panel beside the page: near-black blue, quiet
+   labels, and the open page lifted on a lighter row. The app's own layout
+   reads the --panel tokens. */
+@layer tokens {
+  :root {
+    --panel: oklch(0.19 0.022 250);
+    --panel-raised: oklch(0.28 0.032 250);
+    --panel-ink: oklch(0.88 0.012 250);
+    --panel-ink-soft: oklch(0.62 0.02 250);
+    --sidebar-bg: var(--panel);
+    --sidebar-ink: var(--panel-ink);
+    --sidebar-accent: var(--panel-raised);
+    --sidebar-accent-ink: #ffffff;
+    --sidebar-border: transparent;
+  }
+}

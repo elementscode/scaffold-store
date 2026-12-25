@@ -1,0 +1,17 @@
+@import "#app/shared/styles/store.css";
+
+/* The package's panel in the middle of the window, on the soft background,
+   as a payment vendor's own page stands apart from the store. */
+@layer templates {
+  .test-pay {
+    display: grid;
+    place-items: start center;
+    min-height: 100svh;
+    padding: clamp(var(--space-6), 8vh, var(--space-16)) var(--space-4);
+    background: var(--bg-soft);
+  }
+
+  .test-pay .store-orders-test-payment {
+    background: var(--bg);
+  }
+}

@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { CartData } from "@elements/store-cart/pages/cart";
+import { Cart } from "@elements/store-cart/pages/cart/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-cart" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: CartData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame}>
+      <div class="page-shell shop-page">
+        <Cart
+          {data}
+          links={{
+            checkout: "/checkout",
+            shop: "/",
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

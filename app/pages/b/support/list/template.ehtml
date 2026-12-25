@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { IssuesData } from "@elements/community-issues/pages/issues";
+import { Issues } from "@elements/community-issues/pages/issues/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-b-support-list" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: IssuesData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="support">
+      <Issues
+        {data}
+        links={{
+          issue: (number: number) => `/b/support/${number}`,
+          newIssue: "/help/new",
+          myIssues: "/help/mine",
+          signIn: null,
+          labels: "/b/support/labels",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

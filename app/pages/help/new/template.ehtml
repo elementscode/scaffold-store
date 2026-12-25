@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { NewIssueData } from "@elements/community-issues/pages/new-issue";
+import { NewIssue } from "@elements/community-issues/pages/new-issue/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-help-new" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: NewIssueData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame} active="help">
+      <div class="page-shell shop-page">
+        <NewIssue
+          {data}
+          links={{
+            issues: "/help",
+            issue: (number: number) => `/help/${number}`,
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

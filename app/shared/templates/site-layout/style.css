@@ -1,0 +1,128 @@
+@import "#app/shared/styles/sign-out.css";
+
+/* The frame every page shares is <AppShell> from @elements/ui. These rules
+   are the app's own look: the area's name in the bar over the page, the
+   dark sidebar, the brand mark and the signed-in person. */
+.site-bar-area {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* The sidebar is a dark panel. The brand is a small mark beside two lines
+   of words, the names over each group are quiet capitals, and the page that
+   is open sits on a lighter row with white text. */
+.sidebar-wrapper {
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--panel-ink);
+  --sidebar-accent: var(--panel-raised);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: transparent;
+  --sidebar-ring: var(--brand-300);
+}
+
+/* The brand is as tall as its mark, so the menu under it is at the same
+   place when the words are hidden. */
+.site-brand {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+}
+
+.site-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.site-brand-name {
+  color: #ffffff;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.site-brand-kind {
+  color: var(--panel-ink-soft);
+  font-size: var(--text-xs);
+}
+
+[data-sidebar="sidebar"] .sidebar-group-label {
+  color: var(--panel-ink-soft);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button {
+  color: var(--panel-ink);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button .icon {
+  color: var(--panel-ink-soft);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button:hover,
+[data-sidebar="sidebar"] .sidebar-menu-button[data-active] {
+  background: var(--panel-raised);
+  color: #ffffff;
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button[data-active] {
+  font-weight: var(--weight-medium);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button[data-active] .icon {
+  color: var(--brand-300);
+}
+
+.site-user-name {
+  color: var(--panel-ink);
+}
+
+.site-user .link-action {
+  color: var(--panel-ink-soft);
+}
+
+/* The signed-in person, at the foot of the sidebar. */
+.site-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.site-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The person's name over the two ways out: to the storefront, and sign out. */
+.site-user {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.site-user-links {
+  display: flex;
+  gap: var(--space-4);
+}

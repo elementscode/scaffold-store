@@ -1,0 +1,26 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { OrdersData } from "@elements/store-orders/pages/orders";
+import { Orders } from "@elements/store-orders/pages/orders/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-b-orders" (
+  shell: Shell = { sidebarOpen: true, userName: "", owner: false },
+  data: OrdersData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="orders">
+      <Orders
+        {data}
+        links={{
+          order: (number: number) => `/b/orders/${number}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

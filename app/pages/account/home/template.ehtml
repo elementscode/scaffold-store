@@ -1,0 +1,112 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { ButtonLink } from "@elements/ui/button";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+/** One order on the account page, in the words the page shows. */
+export interface AccountOrderRow {
+  id: string;
+  number: number;
+  placed: string;
+  total: string;
+  payment: string;
+  fulfillment: string;
+}
+
+/** What a customer's own page shows. */
+export interface AccountData {
+  name: string;
+  email: string;
+
+  /** True for a person who works at the store, who also gets a link to the merchant's application. */
+  staff: boolean;
+  orderCount: number;
+  orders: AccountOrderRow[];
+}
+
+<html lang="en" class="page-account-home" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: AccountData,
+)>
+  <head>
+    <title>Your Account | Store</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame} active="account">
+      <div class="page-shell shop-page">
+        <div class="account">
+          <header>
+            <h1>Hello, {data.name}</h1>
+            <p class="account-who">Signed in as {data.email}</p>
+          </header>
+
+          <div class="account-columns">
+          <section aria-labelledby="account-orders">
+            <div class="account-head">
+              <h2 id="account-orders">Recent Orders</h2>
+              <a class="link-action" href="/account/orders" e:if={data.orderCount > 0}>All {data.orderCount} orders</a>
+            </div>
+
+            <p class="account-empty" e:if={data.orders.length === 0}>
+              You have not ordered yet.
+            </p>
+
+            <ul class="account-orders" e:else>
+              <li e:for={order of data.orders}>
+                <a class="account-order" href={`/account/orders/${order.number}`}>
+                  <span>
+                    <span class="account-order-number">Order #{order.number}</span>
+                    <span class="account-order-detail">{order.placed}</span>
+                  </span>
+                  <span class="account-order-state">{order.payment} · {order.fulfillment}</span>
+                  <span>{order.total}</span>
+                </a>
+              </li>
+            </ul>
+
+            <nav class="account-links" aria-label="Shop">
+              <ButtonLink variant="primary" href="/collections/all">Keep shopping</ButtonLink>
+              <ButtonLink variant="outline" href="/b" e:if={data.staff}>Open the business app</ButtonLink>
+            </nav>
+          </section>
+
+          <aside class="account-details" aria-labelledby="account-details">
+            <div class="account-head">
+              <h2 id="account-details">Your Details</h2>
+            </div>
+
+            <dl class="account-facts">
+              <div>
+                <dt>Name</dt>
+                <dd>{data.name}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{data.email}</dd>
+              </div>
+              <div>
+                <dt>Orders</dt>
+                <dd>{data.orderCount}</dd>
+              </div>
+            </dl>
+
+            <p class="account-note">
+              Order emails go to this address.
+            </p>
+
+            <div class="cluster is-lg">
+              <a class="link-action" href="/help">Help</a>
+              <form class="sign-out" method="post" action="/signout">
+                <button type="submit" class="is-bare link-action">Sign out</button>
+              </form>
+            </div>
+          </aside>
+          </div>
+        </div>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

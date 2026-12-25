@@ -1,0 +1,40 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { AddDetail } from "@elements/store-catalog/models";
+import type { ProductData } from "@elements/store-catalog/pages/product";
+import { Product } from "@elements/store-catalog/pages/product/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { photo, product } from "#app/shared/links";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+/* The catalog's add button and the cart are two packages, and this page is
+   the one place that knows both of their event names. It hears the catalog's
+   event and sends its detail on to the cart, whose drawer adds the line and
+   passes its promise to the detail's waitUntil. */
+function onAdd(event: CustomEvent<AddDetail>): void {
+  window.dispatchEvent(new CustomEvent("store-cart:add", { detail: event.detail }));
+}
+
+<html lang="en" class="page-shop-product" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: ProductData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame}>
+      <div class="page-shell shop-page" onstore-catalog:add={onAdd}>
+        <Product
+          {data}
+          links={{
+            product,
+            collection: (handle: string) => `/collections/${handle}`,
+            photo,
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+@import "#app/shared/styles/page.css";
+
+/* The four headline numbers in one row: two to a row on a tablet, one on a phone. */
+.today-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@media (max-width: 70rem) {
+  .today-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 30rem) {
+  .today-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A stat card that is a link to the page behind its number. */
+.today-stat {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.today-stat .stat-card {
+  height: 100%;
+}
+
+/* Two charts beside each other, one under the other on a narrow screen. */
+.today-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+/* The list of what needs a person beside the top products. */
+.today-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .today-charts,
+  .today-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.today-needs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-needs li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.today-needs a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.today-needs a:hover .today-need-label {
+  color: var(--accent);
+}
+
+.today-need-label {
+  display: block;
+  font-weight: var(--weight-medium);
+}
+
+.today-need-detail {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.today-clear {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Every chart on the page opens a day's orders on a click. */
+.today-charts .chart {
+  cursor: pointer;
+}

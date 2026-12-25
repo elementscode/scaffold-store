@@ -1,0 +1,25 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { Button, ButtonLink } from "@elements/ui/button";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+/* The page for a request that failed with an error the app did not expect. */
+<html lang="en" class="page-errors-unhandled">
+  <head>
+    <title>Server Error | Store</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <div class="error-panel">
+        <h1>Server Error</h1>
+        <p>The server could not finish this request. Load the page again in a moment.</p>
+        <nav class="error-actions" aria-label="Where to go">
+          <Button variant="primary" block onclick={() => location.reload()}>Load the page again</Button>
+          <ButtonLink variant="outline" block href="/">Open the home page</ButtonLink>
+        </nav>
+        <p class="error-code">Error 500</p>
+      </div>
+    </AuthLayout>
+  </body>
+</html>

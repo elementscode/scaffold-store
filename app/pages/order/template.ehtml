@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ConfirmationData } from "@elements/store-orders/pages/confirmation";
+import { Confirmation } from "@elements/store-orders/pages/confirmation/template";
+import { EMPTY_FRAME, StoreFrame } from "#app/shared/frame";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+
+<html lang="en" class="page-order" (
+  frame: StoreFrame = EMPTY_FRAME,
+  data: ConfirmationData,
+)>
+  <head>
+    <title>{data.title} | Store</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {frame}>
+      <div class="page-shell shop-page">
+        <Confirmation
+          {data}
+          links={{
+            shop: "/",
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>
