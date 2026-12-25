@@ -1,4 +1,5 @@
 import { Request, Response, test, equal, throws } from "@elements/app";
+import { randomUUID } from "node:crypto";
 import * as auth from "@elements/auth";
 import * as authPassword from "@elements/auth-password";
 import * as storeCatalog from "@elements/store-catalog";
@@ -32,13 +33,9 @@ const ADDRESS = {
 
 const RESPONSE = {} as unknown as Response;
 
-let made = 0;
-
 /* An email address no other test has used. */
 function freshEmail(): string {
-  made += 1;
-
-  return `guest-${made}-${Date.now()}@example.test`;
+  return `guest-${randomUUID()}@example.test`;
 }
 
 /* A request with the params a load function reads, and no cookie. */

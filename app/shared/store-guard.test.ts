@@ -1,4 +1,5 @@
 import { session, test, equal, throws } from "@elements/app";
+import { randomUUID } from "node:crypto";
 import * as auth from "@elements/auth";
 import { CommunityIssuesAction } from "@elements/community-issues/models";
 import { authorizeSupport } from "./store-guard";
@@ -9,14 +10,10 @@ import { authorizeSupport } from "./store-guard";
  * allows it to nobody.
  */
 
-let made = 0;
-
 /* A user no other test has made, with the roles given, signed in to the test's session. */
 function signInAs(roles: string[]): void {
-  made += 1;
-
   const user = auth.createUser({
-    email: `store-guard-${made}-${Date.now()}@example.test`,
+    email: `store-guard-${randomUUID()}@example.test`,
     name: "Guard Test",
     roles,
   });

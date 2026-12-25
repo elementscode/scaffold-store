@@ -1,4 +1,5 @@
 import { Request, Response, test, assert, equal, throws } from "@elements/app";
+import { randomUUID } from "node:crypto";
 import { equationDifferenceCents, equityCents, netEffect } from "@elements/accounting-ledger";
 import { AccountingLedgerAction } from "@elements/accounting-ledger/models";
 import * as auth from "@elements/auth";
@@ -31,12 +32,9 @@ const ADDRESS = {
   country: "US",
 };
 
-let made = 0;
-
+/* A user no other test has made, with the roles given, signed in. */
 function signInWith(roles: string[]): void {
-  made += 1;
-
-  const user = auth.createUser({ email: `books-${made}-${Date.now()}@example.test`, name: "Test", roles });
+  const user = auth.createUser({ email: `books-${randomUUID()}@example.test`, name: "Test", roles });
 
   auth.signIn(user.id);
 }

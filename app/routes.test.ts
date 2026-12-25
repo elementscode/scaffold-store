@@ -1,4 +1,5 @@
 import { Request, Response, Router, test, equal, assert, session } from "@elements/app";
+import { randomUUID } from "node:crypto";
 import * as auth from "@elements/auth";
 import forbiddenPage from "#app/pages/errors/forbidden/template";
 import { PUBLIC, isBusiness, isPublic } from "#app/shared/routes";
@@ -43,14 +44,15 @@ function asWritten(raw: string): URL {
   }
 }
 
-let made = 0;
-
-/* A user no other test has made, with the roles given, signed in to the test's session. */
+/*
+ * A user no other test has made, with the roles given, signed in to the
+ * test's session. The two tests of this file run at the same time, each in
+ * its own database transaction, and an email is a unique column, so each
+ * call makes an address with a random part.
+ */
 function signInAs(roles: string[]): void {
-  made += 1;
-
   const user = auth.createUser({
-    email: `routes-${made}-${Date.now()}@example.test`,
+    email: `routes-${randomUUID()}@example.test`,
     name: "Routes Test",
     roles,
   });

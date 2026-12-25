@@ -12,7 +12,7 @@ creates a project from this scaffold.
 
 ## Sign-Ins
 
-The app runs at `http://localhost:4200` with no keys, and its database starts
+The app runs at `http://localhost:4000` with no keys, and its database starts
 with the demo data of a store that sells cookware: the products with their
 photos, and fourteen months of orders with their shipments, refunds, stock
 and journal entries, ending on the day the database is created. Shoppers use
@@ -215,8 +215,9 @@ regenerate the migration after a change to either.
 ## Tests
 
 The build runs the tests on every save, and `elements test` prints the
-results. The test files are the `*.test.ts` files of `app/shared` and
-`app/demo`. They cover an order from the cart to a paid order and a refund,
+results. The test files are the `*.test.ts` files under `app`. They cover
+the route table, sign in and sign up, an order from the cart to a paid order
+and a refund,
 the stock each step holds, sells and returns, the journal entry of each
 payment and refund, the test payment and the Stripe payment, the full URLs
 and the demo data. See `elements man tests`.
