@@ -7,6 +7,9 @@ orders, shipping, refunds, inventory, sales metrics and the books.
 Install Elements and run this scaffold from its page:
 https://elements.dev/scaffolds/store
 
+With Elements installed, `elements create <name> -from=elementscode/scaffold-store`
+creates a project from this scaffold.
+
 ## Sign-Ins
 
 The app runs at `http://localhost:4200` with no keys, and its database starts
@@ -140,7 +143,10 @@ in `app/shared/wiring.ts`.
 - `app/shared/guard.ts` and `app/shared/store-guard.ts` decide who may do
   what, with one table of roles for each package. `app/shared/routes.ts`
   lists the routes anyone may open. Every other route needs a signed-in
-  user and checks its own role in its first line.
+  user and checks its own role in its first line. The role names `owner`
+  and `staff` are declared in
+  `app/migrations/20261224204600-store-roles.migration.sql`, which every
+  environment applies.
 - `app/shared/templates/site-layout/index.ehtml` is the menu of the pages
   under `/b`.
 - `app/shared/urls.ts` builds every full URL from `getAppUrl()` and a route
@@ -148,7 +154,7 @@ in `app/shared/wiring.ts`.
   sends a shopper back to.
 - `app/emails` and `app/jobs` have the emails and the job that sends the
   support emails.
-- `app/migrations` has the reference rows and the demo data, and `app/demo`
+- `app/migrations` has the role names, the reference rows and the demo data, and `app/demo`
   has the programs that write the demo data.
 - `config.jsoc` has the packages, their settings and the name of each key.
 
@@ -156,10 +162,9 @@ in `app/shared/wiring.ts`.
 
 The scaffold runs with no keys, and `config.jsoc` reads each key by name.
 `config/env/development.env` is tracked by git and holds the development
-values of the four secrets, so a clone starts as it is. A key of a real
-service, such as `STRIPE_SECRET_KEY`, goes in `config/env/development.env` for
-development and in `config/env/production.env`, a file git ignores, for a
-deploy.
+values of the four secrets. A key of a real service, such as
+`STRIPE_SECRET_KEY`, goes in `config/env/development.env` for development
+and in `config/env/production.env`, a file git ignores, for a deploy.
 
 - Stripe. In development checkout sends the shopper to the test payment
   page of `@elements/store-orders`, where "Pay" records the order as paid,
@@ -218,26 +223,55 @@ and the demo data. See `elements man tests`.
 
 ## Deploy
 
-```bash
+```bash Terminal
 elements deploy
 ```
 
 `elements deploy` copies the app to an Ubuntu machine over SSH, runs the
-tests, applies the migrations and serves the app. For the first machine,
-follow `elements man deploy/aws`. `elements man deploy` has the rest.
+tests on that machine, applies the migrations and serves the app. For the
+first machine, follow `elements man deploy/aws`. `elements man deploy` has
+the rest.
+
+Run `elements deploy domain` in the project, after the machine exists and
+before the first deploy. The command gives the app a generated name under
+elements.online, so the app is served over HTTPS from its first deploy. For a
+domain of your own, see `elements man deploy/domain`.
+
+A deploy reads its variables from `config/env/production.env`, a file git
+ignores. `config.jsoc` reads four secrets with `env!()`, and a deploy needs
+each one set to a long random value. Before the first deploy, run these four
+commands in the project's folder. Each command adds one secret to the file.
+
+```bash Terminal
+printf '\nOWNER_SETUP_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf '\nSUPPORT_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf '\nCART_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf '\nEMAIL_SIGNING_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+```
+
+On Windows, in PowerShell:
+
+```bash Terminal
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nOWNER_SETUP_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nSUPPORT_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nCART_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nEMAIL_SIGNING_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+```
+
+Two more settings of the same file are optional:
+
+- `STRIPE_SECRET_KEY` turns on checkout: a shopper pays an order through
+  Stripe Checkout. `STRIPE_WEBHOOK_SECRET` also records the payment of a
+  shopper who closed the tab before returning to the store.
+- `EMAIL_LIVE=true` with `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` sends
+  the emails: the order confirmation, the shipping notice, the password
+  reset link and the support request emails.
 
 The demo migration applies in development only, so a deploy starts with the
-chart of accounts, the shipping rates and the tax rates. Put these in
-`config/env/production.env` before the first deploy:
-
-- `DEMO=false`.
-- `EMAIL_SIGNING_SECRET`, `CART_SECRET`, `SUPPORT_SECRET` and
-  `OWNER_SETUP_SECRET`, each a long random value.
-- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, and the email settings.
-
-After the deploy, open `/signup#setup=<your OWNER_SETUP_SECRET>` and create
-your account. That account is the owner. It has the `staff` and `owner`
-roles and adds the products.
+role names, the chart of accounts, the shipping rates and the tax rates.
+After the deploy, open `/signup#setup=<the value of OWNER_SETUP_SECRET>`
+once and create your account. That account is the owner. It has the `staff`
+and `owner` roles and adds the products.
 
 ## Changes
 

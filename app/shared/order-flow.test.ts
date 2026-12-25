@@ -33,10 +33,11 @@ function stockedVariant(onHand: number): string {
 
   const product = storeCatalog.saveProduct({
     title: "Test Trivet",
-    handle: "test-trivet",
+    // A handle and a SKU no other test file writes: both are unique columns.
+    handle: "order-flow-test-trivet",
     status: ProductStatus.Active,
     priceCents: 4000,
-    sku: "TEST-TRIVET",
+    sku: "ORDER-FLOW-TEST-TRIVET",
   });
 
   const variantId = storeCatalog.listVariants(product.id)[0].id;
@@ -62,7 +63,7 @@ function place(variantId: string, quantity: number): Order {
         variantId,
         title: "Test Trivet",
         variantTitle: "",
-        sku: "TEST-TRIVET",
+        sku: "ORDER-FLOW-TEST-TRIVET",
         unitPriceCents: 4000,
         quantity,
       },
@@ -74,8 +75,9 @@ function pay(order: Order): Order {
   return storeOrders.recordPayment(order.id, demoPaymentOf(order), undefined, { notify: false });
 }
 
-/* The test database holds the demo's history, so each test measures from
-   where the books and the order count stood when it began. */
+/* In development the test database holds the demo's history, and a deploy's
+   holds none. Each test measures from where the books and the order count
+   stood when it began, so it reads the same in both. */
 const start = { balances: new Map<string, number>(), orders: 0 };
 
 function balances(): Map<string, number> {

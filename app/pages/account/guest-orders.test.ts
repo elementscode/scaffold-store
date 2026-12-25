@@ -53,10 +53,11 @@ function stockedVariant(): string {
 
   const product = storeCatalog.saveProduct({
     title: "Test Trivet",
-    handle: "test-trivet",
+    // A handle and a SKU no other test file writes: both are unique columns.
+    handle: "guest-orders-test-trivet",
     status: ProductStatus.Active,
     priceCents: 4000,
-    sku: "TEST-TRIVET",
+    sku: "GUEST-ORDERS-TEST-TRIVET",
   });
 
   const variantId = storeCatalog.listVariants(product.id)[0].id;
@@ -80,7 +81,7 @@ function paidOrder(variantId: string, email: string, userId: string | null): Ord
         variantId,
         title: "Test Trivet",
         variantTitle: "",
-        sku: "TEST-TRIVET",
+        sku: "GUEST-ORDERS-TEST-TRIVET",
         unitPriceCents: 4000,
         quantity: 1,
       },

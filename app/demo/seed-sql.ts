@@ -55,6 +55,8 @@ const CART_LINES = "store_cart.lines";
 const TRANSACTIONS = "accounting_ledger.transactions";
 const ENTRIES = "accounting_ledger.entries";
 const ISSUES = "community_issues.issues";
+const ROLES = "auth.roles";
+const USER_ROLES = "auth.user_roles";
 
 /* The temporary table a table of the dump is loaded into. */
 function stageOf(table: string): string {
@@ -312,6 +314,40 @@ function loadJournal(transactions: DumpTable, entries: DumpTable | undefined): s
   ].join("\n\n");
 }
 
+/*
+ * A role name may already be a row when the demo migration runs: the
+ * migration that declares the store's role names applies in every
+ * environment, before this one or after it. So a role of the dump is
+ * inserted only when no role has its name.
+ */
+function loadRoles(roles: DumpTable): string {
+  return [
+    `insert into ${roles.name} (${roles.columns.join(", ")})`,
+    `select ${selected(roles)}`,
+    `from ${keptOf(roles.name)}`,
+    "order by demo_row",
+    "on conflict (name) do nothing;",
+  ].join("\n");
+}
+
+/*
+ * A user's role is found by its name, so the row points at the role the
+ * database has, whichever migration inserted it.
+ */
+function loadUserRoles(userRoles: DumpTable): string {
+  const kept = keptOf(USER_ROLES);
+  const roleId = [
+    "(",
+    "  select r.id",
+    `  from ${ROLES} r`,
+    `  join ${keptOf(ROLES)} k on k.name = r.name`,
+    `  where k.id = ${kept}.role_id`,
+    ")",
+  ].join("\n");
+
+  return load(userRoles, { role_id: roleId });
+}
+
 /**
  * The statements of the demo migration, from the lines of a dump made with
  * `pg_dump --data-only --column-inserts`. `times` gives the date and time
@@ -367,6 +403,14 @@ export function seedStatements(rows: string[], times: Map<string, TimeColumns>, 
 
       case TRANSACTIONS:
         loads.push(loadJournal(table, byName.get(ENTRIES)));
+        break;
+
+      case ROLES:
+        loads.push(loadRoles(table));
+        break;
+
+      case USER_ROLES:
+        loads.push(loadUserRoles(table));
         break;
 
       // Loaded with their parents, above.
