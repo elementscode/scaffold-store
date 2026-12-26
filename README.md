@@ -1,3 +1,5 @@
+![The Store scaffold's home page, for a cookware store: the header with collections, search and the cart, and an enamelled cast iron Dutch oven with a Shop cast iron button.](.github/store.png)
+
 # Store
 
 Store is a scaffold for a business that sells products online: a storefront
